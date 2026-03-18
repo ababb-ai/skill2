@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { request } from "@/lib/request";
 import { 
   ShoppingCart, 
   Package, 
@@ -278,12 +279,67 @@ export default function OrdersPage() {
   const [filteredOrders, setFilteredOrders] = useState<any[]>([]);
   const { user } = useAuth();
   const [expandedOrder, setExpandedOrder] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // 加载订单数据
-    const mockOrders = getMockOrders();
-    setOrders(mockOrders);
-    setFilteredOrders(mockOrders);
+    const fetchOrders = async () => {
+      setIsLoading(true);
+      try {
+        const res: any = await request('/orders/list/page?current=1&size=100');
+        if (res.records && res.records.length > 0) {
+          // Process backend orders
+          const mappedOrders = await Promise.all(res.records.map(async (order: any) => {
+            // Fetch order items for each order
+            const itemsRes: any = await request(`/orderitems/list/page?current=1&size=100`);
+            const orderItems = itemsRes.records.filter((item: any) => item.orderid === order.id);
+
+            return {
+              id: order.id,
+              orderDate: order.createdat ? new Date(order.createdat).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+              status: order.status || 'pending',
+              statusText: order.status === 'completed' ? '已完成' : 
+                         order.status === 'processing' ? '处理中' : 
+                         order.status === 'shipped' ? '已发货' : 
+                         order.status === 'cancelled' ? '已取消' : 
+                         order.status === 'refunded' ? '已退款' : '待支付',
+              totalAmount: order.totalamount || 0,
+              items: orderItems.map((item: any) => ({
+                id: item.id,
+                name: item.resourcename || '未知资源',
+                type: 'course',
+                price: item.unitprice || 0,
+                quantity: item.quantity || 1,
+                thumbnail: '📚',
+                instructor: '未知'
+              })),
+              paymentMethod: '在线支付',
+              shippingAddress: null,
+              trackingNumber: null,
+              deliveryDate: null,
+              reviewScore: order.reviewscore || null,
+              reviewComment: null
+            };
+          }));
+          setOrders(mappedOrders);
+          setFilteredOrders(mappedOrders);
+        } else {
+          // Fallback to mock orders if no data
+          const mockOrders = getMockOrders();
+          setOrders(mockOrders);
+          setFilteredOrders(mockOrders);
+        }
+      } catch (error) {
+        console.error('Failed to fetch orders:', error);
+        // Fallback to mock orders on error
+        const mockOrders = getMockOrders();
+        setOrders(mockOrders);
+        setFilteredOrders(mockOrders);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchOrders();
   }, []);
 
   useEffect(() => {

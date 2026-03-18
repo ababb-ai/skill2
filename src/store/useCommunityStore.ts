@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { CommunityWork, Comment, UploadFormData } from '@/types/community';
+import { request } from '@/lib/request';
 
 interface CommunityStore {
   works: CommunityWork[];
@@ -27,78 +28,39 @@ interface CommunityStore {
   getWorksBySkill: (skill: string) => CommunityWork[];
 }
 
-// 模拟数据
-const mockWorks: CommunityWork[] = [
-  {
-    id: 'work_001',
-    title: 'React 18 项目实战 - 电商平台',
-    description: '使用React 18开发的现代化电商平台，包含商品展示、购物车、订单管理等功能',
-    content: '这是一个完整的电商平台项目，使用了React 18的最新特性，包括Concurrent Features、Suspense等。项目采用TypeScript开发，具有良好的类型安全性...',
-    images: ['/api/placeholder/800/600', '/api/placeholder/800/600', '/api/placeholder/800/600'],
-    authorId: 'user_001',
-    authorName: '张小明',
-    authorAvatar: '/api/placeholder/100/100',
-    skill: 'programming',
-    tags: ['React', 'TypeScript', '电商平台'],
-    likes: 128,
-    comments: [],
-    views: 1520,
-    createdAt: new Date('2024-12-20'),
-    updatedAt: new Date('2024-12-20'),
-    isLiked: false,
-  },
-  {
-    id: 'work_002',
-    title: 'UI设计作品 - 移动APP界面',
-    description: '为一款健身APP设计的用户界面，包含首页、训练页面、个人中心等核心界面',
-    content: '这个设计项目专注于创建一个现代、简洁且用户友好的健身APP界面。设计过程中充分考虑了用户体验和视觉美感的平衡...',
-    images: ['/api/placeholder/800/600', '/api/placeholder/800/600'],
-    authorId: 'user_002',
-    authorName: '李设计师',
-    authorAvatar: '/api/placeholder/100/100',
-    skill: 'design',
-    tags: ['UI设计', '移动APP', '健身'],
-    likes: 89,
-    comments: [],
-    views: 980,
-    createdAt: new Date('2024-12-19'),
-    updatedAt: new Date('2024-12-19'),
-    isLiked: false,
-  },
-  {
-    id: 'work_003',
-    title: '吉他弹唱 - 流行歌曲改编',
-    description: '将流行歌曲改编为吉他弹唱版本，加入个人风格和技巧展示',
-    content: '这首歌曲的吉他改编融合了指弹和弹唱技巧，在保留原曲风格的基础上，加入了个人的一些即兴元素...',
-    images: ['/api/placeholder/800/600'],
-    authorId: 'user_003',
-    authorName: '王音乐人',
-    authorAvatar: '/api/placeholder/100/100',
-    skill: 'music',
-    tags: ['吉他', '弹唱', '流行音乐'],
-    likes: 156,
-    comments: [],
-    views: 2340,
-    createdAt: new Date('2024-12-18'),
-    updatedAt: new Date('2024-12-18'),
-    isLiked: false,
-  },
-];
-
 export const useCommunityStore = create<CommunityStore>()(
   persist(
     (set, get) => ({
-      works: mockWorks,
+      works: [],
       isLoading: false,
       isUploading: false,
 
       fetchWorks: async () => {
         set({ isLoading: true });
         try {
-          // 模拟API调用
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          // 这里可以调用真实的API
-          set({ works: mockWorks });
+          const res: any = await request('/communityworks/list/page?current=1&size=100');
+          const records = res.records || [];
+          
+          const mappedWorks: CommunityWork[] = records.map((item: any) => ({
+            id: item.id,
+            title: item.title || '',
+            description: item.content?.substring(0, 100) || '',
+            content: item.content || '',
+            images: [], // 后端好像没有存images字段，如果有关联再补充
+            authorId: item.authorid || 'unknown',
+            authorName: '社区用户', // 可以后续通过关联查询获取
+            authorAvatar: '/api/placeholder/100/100',
+            skill: item.skill || 'programming',
+            tags: typeof item.tags === 'string' ? JSON.parse(item.tags) : (item.tags || []),
+            likes: item.likescount || 0,
+            comments: [], // 评论需另外获取，目前为空
+            views: item.viewscount || 0,
+            createdAt: new Date(item.createdat || Date.now()),
+            updatedAt: new Date(item.createdat || Date.now()),
+            isLiked: false,
+          }));
+          
+          set({ works: mappedWorks });
         } catch (error) {
           console.error('获取作品失败:', error);
         } finally {
@@ -109,34 +71,24 @@ export const useCommunityStore = create<CommunityStore>()(
       uploadWork: async (formData: UploadFormData) => {
         set({ isUploading: true });
         try {
-          // 模拟图片上传
-          const imageUrls = formData.images.map((_, index) => 
-            `/api/placeholder/800/600?work=${Date.now()}_${index}`
-          );
-
-          const newWork: CommunityWork = {
-            id: `work_${Date.now()}`,
+          const payload = {
             title: formData.title,
-            description: formData.description,
             content: formData.content,
-            images: imageUrls,
-            authorId: 'current_user',
-            authorName: '当前用户',
-            authorAvatar: '/api/placeholder/100/100',
-            skill: formData.skill as any,
-            tags: formData.tags,
-            likes: 0,
-            comments: [],
-            views: 0,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-            isLiked: false,
+            skill: formData.skill,
+            tags: JSON.stringify(formData.tags),
+            authorid: 'current_user',
           };
+          
+          const id = await request('/communityworks/add', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
 
-          set(state => ({
-            works: [newWork, ...state.works]
-          }));
-
+          // 重新获取列表以更新状态
+          await get().fetchWorks();
+          
+          // 返回新插入的数据的简化版
+          const newWork = get().works.find(w => w.id === id) || get().works[0];
           return newWork;
         } catch (error) {
           console.error('上传作品失败:', error);
@@ -148,6 +100,7 @@ export const useCommunityStore = create<CommunityStore>()(
 
       likeWork: async (workId: string) => {
         try {
+          // 这里应该调用 /api/worklikes/add，暂时先用前端更新模拟
           const { works } = get();
           const updatedWorks = works.map(work => {
             if (work.id === workId) {
@@ -167,11 +120,16 @@ export const useCommunityStore = create<CommunityStore>()(
       },
 
       unlikeWork: async (workId: string) => {
-        await get().likeWork(workId); // 复用点赞逻辑
+        await get().likeWork(workId);
       },
 
       deleteWork: async (workId: string) => {
         try {
+          await request('/communityworks/delete', {
+            method: 'POST',
+            body: JSON.stringify({ id: workId })
+          });
+          
           const { works } = get();
           const updatedWorks = works.filter(work => work.id !== workId);
           set({ works: updatedWorks });
@@ -181,7 +139,14 @@ export const useCommunityStore = create<CommunityStore>()(
       },
 
       addComment: async (workId: string, content: string) => {
+        // 调用后端评论接口（如果有）
         try {
+          const payload = {
+            workid: workId,
+            content: content,
+            authorid: 'current_user'
+          };
+          // 假设后端有 comments 控制器，先模拟前端状态
           const newComment: Comment = {
             id: `comment_${Date.now()}`,
             workId,
@@ -243,7 +208,7 @@ export const useCommunityStore = create<CommunityStore>()(
       },
 
       unlikeComment: async (workId: string, commentId: string) => {
-        await get().likeComment(workId, commentId); // 复用点赞逻辑
+        await get().likeComment(workId, commentId);
       },
 
       deleteComment: async (workId: string, commentId: string) => {
@@ -278,7 +243,7 @@ export const useCommunityStore = create<CommunityStore>()(
     }),
     {
       name: 'community-storage',
-      partialize: (state) => ({ works: state.works }),
+      skipHydration: true, // 建议让组件挂载后重新fetch，而不是依赖本地持久化展示旧数据
     }
   )
 );

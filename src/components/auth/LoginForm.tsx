@@ -10,10 +10,10 @@ import { useAuth } from "@/hooks/useAuth";
 
 // 表单验证规则
 const loginSchema = z.object({
-  username: z
+  userAccount: z
     .string()
-    .min(1, "请输入用户名或邮箱"),
-  password: z
+    .min(1, "请输入账号"),
+  userPassword: z
     .string()
     .min(1, "请输入密码"),
   rememberMe: z.boolean().optional()
@@ -47,81 +47,28 @@ export default function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassw
     setLoginError("");
     
     try {
-      // 首先检查是否是注册用户
-      let isValidUser = false;
-      let userData: any = null;
+      const success = await loginUser(data.userAccount, data.userPassword);
       
-      if (typeof window !== 'undefined') {
-        const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-        const user = registeredUsers.find((u: any) => 
-          (u.username === data.username || u.email === data.username) && 
-          u.password === data.password
-        );
+      if (success) {
+        console.log("登录成功:", data);
         
-        if (user) {
-          isValidUser = true;
-          userData = {
-            id: user.id,
-            username: user.username,
-            email: user.email,
-            avatar: '',
-            skillLevel: 1,
-            totalHours: 0,
-            joinedDate: user.joinedDate
-          };
-        }
-      }
-      
-      // 如果不是注册用户，检查是否是演示或admin账户
-      if (!isValidUser) {
-        const success = await loginUser(data.username, data.password);
-        
-        if (success) {
-          console.log("登录成功:", data);
-          
-          // 保存记住登录状态
-          if (data.rememberMe) {
-            localStorage.setItem("rememberMe", "true");
-            localStorage.setItem("username", data.username);
-          } else {
-            localStorage.removeItem("rememberMe");
-            localStorage.removeItem("username");
-          }
-          
-          if (onSuccess) {
-            onSuccess();
-          }
-          
-          reset();
+        // 保存记住登录状态
+        if (data.rememberMe) {
+          localStorage.setItem("rememberMe", "true");
+          localStorage.setItem("userAccount", data.userAccount);
         } else {
-          setLoginError("用户名或密码错误，请重试");
+          localStorage.removeItem("rememberMe");
+          localStorage.removeItem("userAccount");
         }
+        
+        if (onSuccess) {
+          onSuccess();
+        }
+        
+        reset();
       } else {
-        // 注册用户登录成功
-        const success = await loginUser(userData.username, data.password);
-        
-        if (success) {
-          console.log("注册用户登录成功:", data);
-          
-          // 保存记住登录状态
-          if (data.rememberMe) {
-            localStorage.setItem("rememberMe", "true");
-            localStorage.setItem("username", data.username);
-          } else {
-            localStorage.removeItem("rememberMe");
-            localStorage.removeItem("username");
-          }
-          
-          if (onSuccess) {
-            onSuccess();
-          }
-          
-          reset();
-        } else {
-          setLoginError("登录失败，请重试");
-        }
+        setLoginError("账号或密码错误，请重试");
       }
-      
     } catch (error) {
       console.error("登录失败:", error);
       setLoginError("网络错误，请稍后重试");
@@ -132,11 +79,11 @@ export default function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassw
 
   // 组件挂载时检查是否有记住的用户名
   useEffect(() => {
-    const rememberedUsername = localStorage.getItem("username");
+    const rememberedUserAccount = localStorage.getItem("userAccount");
     const rememberMeChecked = localStorage.getItem("rememberMe") === "true";
     
-    if (rememberedUsername) {
-      setValue("username", rememberedUsername);
+    if (rememberedUserAccount) {
+      setValue("userAccount", rememberedUserAccount);
     }
     
     setValue("rememberMe", rememberMeChecked);
@@ -163,24 +110,24 @@ export default function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassw
         {/* 用户名/邮箱 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            用户名或邮箱
+            账号
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <User className="h-5 w-5 text-gray-400" />
             </div>
             <input
-              {...register("username")}
+              {...register("userAccount")}
               type="text"
               className={`block w-full pl-10 pr-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.username ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
+                ${errors.userAccount ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
               `}
-              placeholder="请输入用户名或邮箱"
+              placeholder="请输入账号"
               autoComplete="username"
             />
           </div>
-          {errors.username && (
-            <p className="mt-1 text-sm text-red-600">{errors.username.message}</p>
+          {errors.userAccount && (
+            <p className="mt-1 text-sm text-red-600">{errors.userAccount.message}</p>
           )}
         </div>
 
@@ -203,10 +150,10 @@ export default function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassw
               <Lock className="h-5 w-5 text-gray-400" />
             </div>
             <input
-              {...register("password")}
+              {...register("userPassword")}
               type={showPassword ? "text" : "password"}
               className={`block w-full pl-10 pr-10 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.password ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
+                ${errors.userPassword ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
               `}
               placeholder="请输入密码"
               autoComplete="current-password"
@@ -223,8 +170,8 @@ export default function LoginForm({ onSuccess, onSwitchToRegister, onForgotPassw
               )}
             </button>
           </div>
-          {errors.password && (
-            <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+          {errors.userPassword && (
+            <p className="mt-1 text-sm text-red-600">{errors.userPassword.message}</p>
           )}
         </div>
 

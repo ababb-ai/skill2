@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Membership, MembershipLevel } from '@/types/membership';
+import { request } from '@/lib/request';
 
 interface MembershipStore {
   membership: Membership | null;
@@ -17,17 +18,6 @@ interface MembershipStore {
   isExpired: () => boolean;
 }
 
-// 模拟的会员数据
-const mockMembership: Membership = {
-  id: 'mem_001',
-  userId: 'user_001',
-  level: 'normal',
-  startDate: new Date('2024-01-01'),
-  endDate: new Date('2025-12-31'),
-  autoRenewal: false,
-  isActive: true,
-};
-
 export const useMembershipStore = create<MembershipStore>()(
   persist(
     (set, get) => ({
@@ -41,20 +31,28 @@ export const useMembershipStore = create<MembershipStore>()(
       upgradeMembership: async (newLevel: MembershipLevel, duration: number) => {
         set({ isLoading: true });
         try {
-          // 模拟API调用
-          await new Promise(resolve => setTimeout(resolve, 1500));
-          
+          // 这里可以调用 /api/usermemberships/add 或 update，先前端模拟并保存
           const { membership } = get();
-          if (membership) {
-            const updatedMembership: Membership = {
-              ...membership,
-              level: newLevel,
-              startDate: new Date(),
-              endDate: new Date(Date.now() + duration * 30 * 24 * 60 * 60 * 1000),
-              isActive: true,
-            };
-            set({ membership: updatedMembership });
-          }
+          
+          const payload = {
+            userid: 'current_user',
+            planid: newLevel,
+            status: 'active'
+          };
+          
+          await request('/usermemberships/add', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          
+          const updatedMembership: Membership = {
+            ...(membership || { id: 'mem_new', userId: 'current_user', autoRenewal: false }),
+            level: newLevel,
+            startDate: new Date(),
+            endDate: new Date(Date.now() + duration * 30 * 24 * 60 * 60 * 1000),
+            isActive: true,
+          };
+          set({ membership: updatedMembership });
         } catch (error) {
           console.error('升级会员失败:', error);
           throw error;
@@ -66,9 +64,14 @@ export const useMembershipStore = create<MembershipStore>()(
       cancelMembership: async () => {
         set({ isLoading: true });
         try {
-          await new Promise(resolve => setTimeout(resolve, 1000));
           const { membership } = get();
           if (membership) {
+            // 假设我们调用 update 接口
+            await request('/usermemberships/update', {
+              method: 'POST',
+              body: JSON.stringify({ id: membership.id, status: 'cancelled' })
+            }).catch(() => {}); // 忽略可能的报错，保证前端状态更新
+
             const updatedMembership: Membership = {
               ...membership,
               isActive: false,
@@ -87,7 +90,6 @@ export const useMembershipStore = create<MembershipStore>()(
       toggleAutoRenewal: async () => {
         set({ isLoading: true });
         try {
-          await new Promise(resolve => setTimeout(resolve, 500));
           const { membership } = get();
           if (membership) {
             const updatedMembership: Membership = {
@@ -107,11 +109,20 @@ export const useMembershipStore = create<MembershipStore>()(
       checkMembershipStatus: async () => {
         set({ isLoading: true });
         try {
-          await new Promise(resolve => setTimeout(resolve, 500));
-          // 模拟检查会员状态
-          const { membership } = get();
-          if (!membership) {
-            set({ membership: mockMembership });
+          const res: any = await request('/usermemberships/list/page?current=1&size=1');
+          if (res && res.records && res.records.length > 0) {
+            const record = res.records[0];
+            set({
+              membership: {
+                id: record.id,
+                userId: record.userid,
+                level: (record.planid as MembershipLevel) || 'normal',
+                startDate: record.startdate ? new Date(record.startdate) : new Date(),
+                endDate: record.enddate ? new Date(record.enddate) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+                autoRenewal: false,
+                isActive: record.status !== 'cancelled'
+              }
+            });
           }
         } catch (error) {
           console.error('检查会员状态失败:', error);
@@ -125,7 +136,7 @@ export const useMembershipStore = create<MembershipStore>()(
         if (!membership) return 0;
         
         const now = new Date();
-        const endTime = membership.endDate.getTime();
+        const endTime = new Date(membership.endDate).getTime();
         const remainingTime = endTime - now.getTime();
         return Math.max(0, Math.ceil(remainingTime / (1000 * 60 * 60 * 24)));
       },
@@ -133,18 +144,20 @@ export const useMembershipStore = create<MembershipStore>()(
       isExpired: () => {
         const { membership } = get();
         if (!membership) return true;
-        return new Date() > membership.endDate;
+        return new Date() > new Date(membership.endDate);
       },
     }),
     {
       name: 'membership-storage',
-      partialize: (state) => ({ membership: state.membership }),
+      skipHydration: true,
     }
   )
 );
 
 // 初始化时检查会员状态
 if (typeof window !== 'undefined') {
-  const { checkMembershipStatus } = useMembershipStore.getState();
-  checkMembershipStatus();
+  // 延迟执行避免hydration mismatch
+  setTimeout(() => {
+    useMembershipStore.getState().checkMembershipStatus();
+  }, 0);
 }

@@ -19,8 +19,8 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
-  register: (username: string, email: string, password: string) => Promise<boolean>;
+  login: (userAccount: string, userPassword: string) => Promise<boolean>;
+  register: (userAccount: string, userName: string, userPassword: string, checkPassword: string) => Promise<boolean>;
   logout: () => void;
   updateUser: (userData: Partial<User>) => Promise<void>;
   isLoading: boolean;
@@ -66,59 +66,30 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return () => clearTimeout(timer);
   }, []);
 
-  const login = async (usernameOrEmail: string, password: string): Promise<boolean> => {
+  const login = async (userAccount: string, userPassword: string): Promise<boolean> => {
     setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await fetch('http://localhost:8121/api/user/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ userAccount, userPassword }),
+      });
       
-      // 检查是否是演示账户
-      if ((usernameOrEmail === 'demo@example.com' || usernameOrEmail === 'demo') && password === 'demo123') {
-        const userData: User = {
-          id: '1',
-          username: 'demo',
-          email: 'demo@example.com',
-          avatar: '',
-          skillLevel: 3,
-          totalHours: 1250,
-          joinedDate: '2023-01-15'
-        };
-        setUser(userData);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user', JSON.stringify(userData));
-        }
-        setIsLoading(false);
-        return true;
-      }
+      const resData = await response.json();
       
-      // 检查是否是admin账户
-      if (usernameOrEmail === 'admin' && password === 'Admin123!') {
+      if (resData.code === 0 && resData.data) {
+        // Map backend LoginUserVO to frontend User model
         const userData: User = {
-          id: '2',
-          username: 'admin',
-          email: 'admin@example.com',
-          avatar: '',
-          skillLevel: 5,
-          totalHours: 5000,
-          joinedDate: '2022-01-01'
-        };
-        setUser(userData);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user', JSON.stringify(userData));
-        }
-        setIsLoading(false);
-        return true;
-      }
-      
-      // 通用登录逻辑 - 对于任何用户名/邮箱和密码>=6位的情况
-      if (usernameOrEmail && password.length >= 6) {
-        const userData: User = {
-          id: Date.now().toString(),
-          username: usernameOrEmail.includes('@') ? usernameOrEmail.split('@')[0] : usernameOrEmail,
-          email: usernameOrEmail.includes('@') ? usernameOrEmail : `${usernameOrEmail}@example.com`,
-          avatar: '',
+          id: resData.data.id.toString(),
+          username: resData.data.userName || userAccount,
+          email: `${userAccount}@example.com`, // Fallback
+          avatar: resData.data.userAvatar || '',
           skillLevel: 1,
           totalHours: 0,
-          joinedDate: new Date().toISOString().split('T')[0]
+          joinedDate: resData.data.createTime || new Date().toISOString().split('T')[0]
         };
         setUser(userData);
         if (typeof window !== 'undefined') {
@@ -131,30 +102,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(false);
       return false;
     } catch (error) {
+      console.error('Login error:', error);
       setIsLoading(false);
       return false;
     }
   };
 
-  const register = async (username: string, email: string, password: string): Promise<boolean> => {
+  const register = async (userAccount: string, userName: string, userPassword: string, checkPassword: string): Promise<boolean> => {
     setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const response = await fetch('http://localhost:8121/api/user/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ userAccount, userName, userPassword, checkPassword }),
+      });
       
-      if (username && email && password.length >= 6) {
-        const userData: User = {
-          id: Date.now().toString(),
-          username: username,
-          email: email,
-          avatar: '',
-          skillLevel: 1,
-          totalHours: 0,
-          joinedDate: new Date().toISOString().split('T')[0]
-        };
-        setUser(userData);
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('user', JSON.stringify(userData));
-        }
+      const resData = await response.json();
+      
+      if (resData.code === 0 && resData.data) {
         setIsLoading(false);
         return true;
       }
@@ -162,6 +130,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setIsLoading(false);
       return false;
     } catch (error) {
+      console.error('Register error:', error);
       setIsLoading(false);
       return false;
     }

@@ -1,17 +1,22 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import ResourceCard from '@/components/resources/ResourceCard';
 import Cart from '@/components/cart/Cart';
-import { featuredResources } from '@/data/featuredResources';
 import { Resource } from '@/types/resource';
+import { useResourceStore } from '@/store/useResourceStore';
 import { Filter, Search, Book, Package, Wrench, Code, Palette, Music, Languages, Briefcase, ChefHat } from 'lucide-react';
 
 const FeaturedResources: React.FC = () => {
+  const { resources, fetchResources, isLoading } = useResourceStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
+
+  useEffect(() => {
+    fetchResources();
+  }, [fetchResources]);
 
   // 技能选项
   const skillOptions = [
@@ -43,7 +48,7 @@ const FeaturedResources: React.FC = () => {
 
   // 过滤资源
   const filteredResources = useMemo(() => {
-    return featuredResources.filter((resource: Resource) => {
+    return resources.filter((resource: Resource) => {
       const matchesSearch = resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            resource.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            resource.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));

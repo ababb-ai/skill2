@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { request } from "@/lib/request";
 import { 
   Target, 
   BookOpen, 
@@ -80,8 +81,41 @@ export default function Learning() {
 
   const initializeUserData = async () => {
     try {
-      // 模拟用户档案
-      const mockProfile: UserLearningProfile = {
+      // 尝试从后端获取用户档案
+      let profileData = null;
+      try {
+        const profileRes: any = await request('/userlearningprofiles/list/page?current=1&size=1');
+        if (profileRes.records && profileRes.records.length > 0) {
+          const backendProfile = profileRes.records[0];
+          profileData = {
+            id: backendProfile.id,
+            userId: backendProfile.userid || "user_001",
+            currentLevel: backendProfile.currentlevel || "intermediate",
+            learningGoals: [{
+              id: "goal_001",
+              skillCategory: currentSkillCategory,
+              targetSkill: backendProfile.targetskills || "React开发",
+              targetLevel: "advanced",
+              priority: "high",
+              estimatedDuration: 120,
+              description: `掌握${backendProfile.targetskills || "React开发"}相关技能`
+            }],
+            preferredLearningStyle: backendProfile.preferredlearningstyle ? backendProfile.preferredlearningstyle.split(',') : ["visual", "interactive", "reading"],
+            availableTimePerDay: backendProfile.availabletimeperday || 90,
+            preferredDifficulty: backendProfile.preferreddifficulty || "medium",
+            strengths: ["逻辑思维", "问题解决", "持续学习"],
+            weaknesses: ["时间管理", "深度理解"],
+            interests: [backendProfile.interests || "前端开发"],
+            createdAt: backendProfile.createdat ? new Date(backendProfile.createdat) : new Date(),
+            updatedAt: backendProfile.updatedat ? new Date(backendProfile.updatedat) : new Date()
+          };
+        }
+      } catch (e) {
+        console.warn('获取后端用户档案失败，使用模拟数据', e);
+      }
+
+      // 如果后端没有数据，使用模拟档案
+      const mockProfile: UserLearningProfile = profileData || {
         id: "user_001",
         userId: "user_001",
         currentLevel: "intermediate",

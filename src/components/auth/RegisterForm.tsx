@@ -10,35 +10,30 @@ import { useAuth } from "@/hooks/useAuth";
 
 // 表单验证规则
 const registerSchema = z.object({
-  username: z
+  userAccount: z
     .string()
-    .min(4, "用户名至少需要4个字符")
-    .max(16, "用户名最多16个字符")
-    .regex(/^[a-zA-Z0-9]+$/, "用户名只能包含字母和数字"),
-  email: z
+    .min(4, "账号至少需要4个字符")
+    .max(16, "账号最多16个字符")
+    .regex(/^[a-zA-Z0-9]+$/, "账号只能包含字母和数字"),
+  userName: z
     .string()
-    .min(1, "邮箱不能为空")
-    .email("请输入有效的邮箱地址"),
-  phone: z
-    .string()
-    .min(1, "手机号不能为空")
-    .regex(/^1[3-9]\d{9}$/, "请输入有效的手机号"),
-  password: z
+    .min(1, "昵称不能为空"),
+  userPassword: z
     .string()
     .min(8, "密码至少需要8个字符")
     .regex(
       /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).*$/,
       "密码必须包含大小写字母和特殊符号"
     ),
-  confirmPassword: z
+  checkPassword: z
     .string()
     .min(1, "请确认密码"),
   agreement: z
     .boolean()
     .refine((val) => val === true, "请同意用户协议和隐私政策")
-}).refine((data) => data.password === data.confirmPassword, {
+}).refine((data) => data.userPassword === data.checkPassword, {
   message: "两次输入的密码不一致",
-  path: ["confirmPassword"]
+  path: ["checkPassword"]
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
@@ -58,7 +53,7 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
     resolver: zodResolver(registerSchema)
   });
 
-  const passwordValue = watch("password");
+  const passwordValue = watch("userPassword");
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
 
@@ -66,33 +61,18 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
     setIsLoading(true);
     
     try {
-      // 模拟注册请求 - 不直接登录，只是保存注册信息
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const success = await registerUser(data.userAccount, data.userName, data.userPassword, data.checkPassword);
       
-      console.log("注册成功:", data);
-      
-      // 保存注册信息到localStorage，供登录时验证
-      if (typeof window !== 'undefined') {
-        const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
-        const newUser = {
-          username: data.username,
-          email: data.email,
-          password: data.password, // 注意：实际应用中应该加密存储
-          id: Date.now().toString(),
-          joinedDate: new Date().toISOString().split('T')[0]
-        };
-        registeredUsers.push(newUser);
-        localStorage.setItem('registeredUsers', JSON.stringify(registeredUsers));
+      if (success) {
+        console.log("注册成功:", data);
+        setShowSuccessModal(true);
+        reset();
+      } else {
+        console.error("注册失败");
+        // Optionally handle errors properly
       }
-      
-      // 显示成功弹窗
-      setShowSuccessModal(true);
-      
-      // 重置表单
-      reset();
-      
     } catch (error) {
-      console.error("注册失败:", error);
+      console.error("注册异常:", error);
     } finally {
       setIsLoading(false);
     }
@@ -143,74 +123,51 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* 用户名 */}
+        {/* 账号 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            用户名
+            账号
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <User className="h-5 w-5 text-gray-400" />
             </div>
             <input
-              {...register("username")}
+              {...register("userAccount")}
               type="text"
               className={`block w-full pl-10 pr-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.username ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
+                ${errors.userAccount ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
               `}
               placeholder="4-16位字母数字组合"
             />
           </div>
-          {errors.username && (
+          {errors.userAccount && (
             <p className="mt-1 text-sm text-red-600 flex items-center space-x-1">
-              <span>{errors.username.message}</span>
+              <span>{errors.userAccount.message}</span>
             </p>
           )}
         </div>
 
-        {/* 邮箱 */}
+        {/* 昵称 */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            邮箱地址
+            昵称
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Mail className="h-5 w-5 text-gray-400" />
+              <User className="h-5 w-5 text-gray-400" />
             </div>
             <input
-              {...register("email")}
-              type="email"
+              {...register("userName")}
+              type="text"
               className={`block w-full pl-10 pr-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.email ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
+                ${errors.userName ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
               `}
-              placeholder="example@email.com"
+              placeholder="请输入昵称"
             />
           </div>
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-          )}
-        </div>
-
-        {/* 手机号 */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            手机号码
-          </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Phone className="h-5 w-5 text-gray-400" />
-            </div>
-            <input
-              {...register("phone")}
-              type="tel"
-              className={`block w-full pl-10 pr-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.phone ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
-              `}
-              placeholder="请输入手机号"
-            />
-          </div>
-          {errors.phone && (
-            <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>
+          {errors.userName && (
+            <p className="mt-1 text-sm text-red-600">{errors.userName.message}</p>
           )}
         </div>
 
@@ -224,10 +181,10 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
               <Lock className="h-5 w-5 text-gray-400" />
             </div>
             <input
-              {...register("password")}
+              {...register("userPassword")}
               type={showPassword ? "text" : "password"}
               className={`block w-full pl-10 pr-10 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.password ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
+                ${errors.userPassword ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
               `}
               placeholder="至少8位含大小写字母和特殊符号"
             />
@@ -257,17 +214,19 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
                   {passwordStrength.text}
                 </span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-1.5">
-                <div
-                  className={`h-1.5 rounded-full transition-all duration-300 ${passwordStrength.color}`}
-                  style={{ width: `${(passwordStrength.level / 5) * 100}%` }}
-                />
+              <div className="flex gap-1 h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+                {[1, 2, 3, 4, 5].map((level) => (
+                  <div 
+                    key={level} 
+                    className={`flex-1 ${passwordStrength.level >= level ? passwordStrength.color : 'bg-transparent'}`}
+                  ></div>
+                ))}
               </div>
             </div>
           )}
           
-          {errors.password && (
-            <p className="mt-1 text-sm text-red-600">{errors.password.message}</p>
+          {errors.userPassword && (
+            <p className="mt-1 text-sm text-red-600">{errors.userPassword.message}</p>
           )}
         </div>
 
@@ -281,10 +240,10 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
               <Lock className="h-5 w-5 text-gray-400" />
             </div>
             <input
-              {...register("confirmPassword")}
+              {...register("checkPassword")}
               type={showConfirmPassword ? "text" : "password"}
               className={`block w-full pl-10 pr-10 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-colors
-                ${errors.confirmPassword ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
+                ${errors.checkPassword ? "border-red-300 bg-red-50" : "border-gray-300 bg-white"}
               `}
               placeholder="请再次输入密码"
             />
@@ -300,8 +259,8 @@ export default function RegisterForm({ onSuccess, onSwitchToLogin }: RegisterFor
               )}
             </button>
           </div>
-          {errors.confirmPassword && (
-            <p className="mt-1 text-sm text-red-600">{errors.confirmPassword.message}</p>
+          {errors.checkPassword && (
+            <p className="mt-1 text-sm text-red-600">{errors.checkPassword.message}</p>
           )}
         </div>
 

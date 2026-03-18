@@ -6,7 +6,7 @@ import { CartItem } from '@/types/resource';
 import { X, Plus, Minus, ShoppingBag } from 'lucide-react';
 
 const Cart = () => {
-  const { items, total, itemCount, isOpen, removeItem, updateQuantity, clearCart, toggleCart } = useCartStore();
+  const { items, total, itemCount, isOpen, removeItem, updateQuantity, clearCart, toggleCart, checkout, isCheckingOut } = useCartStore();
 
   if (!isOpen) {
     return (
@@ -108,12 +108,17 @@ const Cart = () => {
                 <span className="text-2xl font-bold text-red-500">¥{total}</span>
               </div>
               <div className="space-y-2">
-                <button className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
-                  立即结算
+                <button 
+                  onClick={checkout}
+                  disabled={isCheckingOut || items.length === 0}
+                  className="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isCheckingOut ? '结算中...' : '立即结算'}
                 </button>
                 <button
                   onClick={clearCart}
-                  className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                  disabled={isCheckingOut}
+                  className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   清空购物车
                 </button>
