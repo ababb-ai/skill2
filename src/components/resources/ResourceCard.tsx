@@ -3,7 +3,7 @@
 import React from 'react';
 import { Resource } from '@/types/resource';
 import { useCartStore } from '@/store/useCartStore';
-import { Star, ShoppingCart, Clock, Book, Package, Wrench } from 'lucide-react';
+import { Star, ShoppingCart, Clock, Book, Wrench, Play, Download, ExternalLink, Heart } from 'lucide-react';
 
 interface ResourceCardProps {
   resource: Resource;
@@ -15,15 +15,30 @@ const ResourceCard: React.FC<ResourceCardProps> = ({ resource }) => {
   const getTypeIcon = () => {
     switch (resource.type) {
       case 'course':
-        return <Book className="w-4 h-4" />;
+        return <Play className="w-3.5 h-3.5" />;
       case 'material':
-        return <Package className="w-4 h-4" />;
+        return <Download className="w-3.5 h-3.5" />;
       case 'tool':
-        return <Wrench className="w-4 h-4" />;
+        return <Wrench className="w-3.5 h-3.5" />;
       case 'book':
-        return <Book className="w-4 h-4" />;
+        return <Book className="w-3.5 h-3.5" />;
       default:
-        return <Book className="w-4 h-4" />;
+        return <ExternalLink className="w-3.5 h-3.5" />;
+    }
+  };
+
+  const getTypeStyle = () => {
+    switch (resource.type) {
+      case 'course':
+        return 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white';
+      case 'material':
+        return 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white';
+      case 'tool':
+        return 'bg-gradient-to-r from-violet-500 to-purple-500 text-white';
+      case 'book':
+        return 'bg-gradient-to-r from-amber-500 to-orange-500 text-white';
+      default:
+        return 'bg-gradient-to-r from-gray-500 to-gray-600 text-white';
     }
   };
 
@@ -42,16 +57,16 @@ const ResourceCard: React.FC<ResourceCardProps> = ({ resource }) => {
     }
   };
 
-  const getLevelColor = () => {
+  const getLevelStyle = () => {
     switch (resource.level) {
       case 'beginner':
-        return 'bg-green-100 text-green-700';
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'intermediate':
-        return 'bg-yellow-100 text-yellow-700';
+        return 'bg-amber-50 text-amber-700 border-amber-200';
       case 'advanced':
-        return 'bg-red-100 text-red-700';
+        return 'bg-rose-50 text-rose-700 border-rose-200';
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-gray-50 text-gray-700 border-gray-200';
     }
   };
 
@@ -73,98 +88,125 @@ const ResourceCard: React.FC<ResourceCardProps> = ({ resource }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group">
+    <div className="group bg-white rounded-2xl shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 transition-all duration-500 overflow-hidden border border-gray-100 hover:border-indigo-200/50 relative">
+      {/* 悬停光效 */}
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/0 via-purple-500/0 to-pink-500/0 group-hover:from-indigo-500/5 group-hover:via-purple-500/5 group-hover:to-pink-500/5 transition-all duration-500 pointer-events-none" />
+
       {/* 图片区域 */}
       <div className="relative overflow-hidden">
         <img
           src={resource.thumbnail}
           alt={resource.title}
-          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
+          className="w-full h-52 object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
         />
-        <div className="absolute top-3 left-3 flex gap-2">
-          <div className="flex items-center gap-1 bg-white/90 backdrop-blur px-2 py-1 rounded-full text-xs">
+        {/* 渐变遮罩 */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+        {/* 左上角标签 */}
+        <div className="absolute top-4 left-4 flex flex-col gap-2">
+          <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shadow-lg ${getTypeStyle()}`}>
             {getTypeIcon()}
             <span>{getTypeLabel()}</span>
           </div>
-          <div className={`px-2 py-1 rounded-full text-xs ${getLevelColor()}`}>
+          <div className={`px-3 py-1.5 rounded-full text-xs font-medium border ${getLevelStyle()}`}>
             {getLevelLabel()}
           </div>
         </div>
-        {resource.originalPrice && resource.originalPrice > resource.price && (
-          <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold">
-            -{Math.round(((resource.originalPrice - resource.price) / resource.originalPrice) * 100)}%
+
+        {/* 右上角折扣和收藏 */}
+        <div className="absolute top-4 right-4 flex flex-col gap-2">
+          {resource.originalPrice && resource.originalPrice > resource.price && (
+            <div className="bg-gradient-to-r from-rose-500 to-pink-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg">
+              -{Math.round(((resource.originalPrice - resource.price) / resource.originalPrice) * 100)}%
+            </div>
+          )}
+          <button className="w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-gray-400 hover:text-rose-500 hover:bg-white shadow-lg transition-all duration-300 opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0">
+            <Heart className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* 底部悬停信息 */}
+        <div className="absolute bottom-4 left-4 right-4 transform translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
+          <div className="flex items-center gap-3 text-white text-sm">
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-4 h-4" />
+              {resource.duration || '自主学习'}
+            </span>
           </div>
-        )}
+        </div>
       </div>
 
       {/* 内容区域 */}
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex-1">
-            <h3 className="font-bold text-lg text-gray-900 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors">
-              {resource.title}
-            </h3>
-            <p className="text-sm text-gray-600 line-clamp-2 mb-3">
-              {resource.description}
-            </p>
-          </div>
-        </div>
+      <div className="p-5 relative">
+        {/* 标题 */}
+        <h3 className="font-bold text-lg text-gray-900 line-clamp-2 mb-2 group-hover:text-indigo-600 transition-colors duration-300 leading-tight">
+          {resource.title}
+        </h3>
+
+        {/* 描述 */}
+        <p className="text-sm text-gray-500 line-clamp-2 mb-4 leading-relaxed">
+          {resource.description}
+        </p>
 
         {/* 标签 */}
-        <div className="flex flex-wrap gap-1 mb-3">
-          {resource.tags.map((tag, index) => (
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {resource.tags.slice(0, 3).map((tag, index) => (
             <span
               key={index}
-              className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full hover:bg-gray-200 transition-colors"
+              className="px-2.5 py-1 bg-gray-100 text-gray-600 text-xs rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors duration-300"
             >
               {tag}
             </span>
           ))}
-        </div>
-
-        {/* 作者和时长 */}
-        <div className="flex items-center gap-4 text-sm text-gray-500 mb-3">
-          <span>{resource.author}</span>
-          {resource.duration && (
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {resource.duration}
+          {resource.tags.length > 3 && (
+            <span className="px-2.5 py-1 bg-gray-50 text-gray-400 text-xs rounded-lg">
+              +{resource.tags.length - 3}
             </span>
           )}
         </div>
 
-        {/* 评分 */}
+        {/* 作者 */}
         <div className="flex items-center gap-2 mb-4">
-          <div className="flex items-center gap-1">
+          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-400 to-purple-400 flex items-center justify-center text-white text-xs font-bold">
+            {resource.author.charAt(0)}
+          </div>
+          <span className="text-sm text-gray-600 font-medium truncate">{resource.author}</span>
+        </div>
+
+        {/* 评分 */}
+        <div className="flex items-center gap-3 mb-5">
+          <div className="flex items-center gap-0.5">
             {[...Array(5)].map((_, index) => (
               <Star
                 key={index}
-                className={`w-4 h-4 ${
+                className={`w-3.5 h-3.5 transition-all duration-300 ${
                   index < Math.floor(resource.rating)
-                    ? 'fill-yellow-400 text-yellow-400'
-                    : 'fill-gray-200 text-gray-200'
+                    ? 'fill-amber-400 text-amber-400 group-hover:scale-110'
+                    : 'fill-gray-100 text-gray-200'
                 }`}
               />
             ))}
           </div>
-          <span className="text-sm font-medium">{resource.rating}</span>
-          <span className="text-sm text-gray-500">({resource.reviewCount}条评价)</span>
+          <span className="text-sm font-bold text-gray-800">{resource.rating}</span>
+          <span className="text-xs text-gray-400">({resource.reviewCount}条评价)</span>
         </div>
 
         {/* 价格和购买 */}
-        <div className="flex items-center justify-between pt-4 border-t">
+        <div className="flex items-center justify-between pt-4 border-t border-gray-100">
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-red-500">¥{resource.price}</span>
+            <span className="text-2xl font-bold bg-gradient-to-r from-rose-500 to-pink-500 bg-clip-text text-transparent">
+              ¥{resource.price}
+            </span>
             {resource.originalPrice && (
-              <span className="text-sm text-gray-400 line-through">¥{resource.originalPrice}</span>
+              <span className="text-xs text-gray-400 line-through">¥{resource.originalPrice}</span>
             )}
           </div>
           <button
             onClick={handleAddToCart}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2.5 rounded-xl font-medium shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 hover:scale-105 active:scale-95 transition-all duration-300"
           >
             <ShoppingCart className="w-4 h-4" />
-            <span>加入购物车</span>
+            <span className="text-sm">加入购物车</span>
           </button>
         </div>
       </div>
