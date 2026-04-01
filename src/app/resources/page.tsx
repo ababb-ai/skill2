@@ -5,7 +5,7 @@ import ResourceCard from '@/components/resources/ResourceCard';
 import Cart from '@/components/cart/Cart';
 import { Resource } from '@/types/resource';
 import { useResourceStore } from '@/store/useResourceStore';
-import { Filter, Search, Book, Code, Palette, Music, Languages, Briefcase, ChefHat, Sparkles, TrendingUp, Zap } from 'lucide-react';
+import { Filter, Search, Book, Code, Palette, Music, Languages, Briefcase, ChefHat, Sparkles, TrendingUp, Zap, Flame, ChevronRight, Crown, Star } from 'lucide-react';
 
 const FeaturedResources: React.FC = () => {
   const { resources, fetchResources } = useResourceStore();
@@ -13,6 +13,7 @@ const FeaturedResources: React.FC = () => {
   const [selectedSkill, setSelectedSkill] = useState<string>('all');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'hot' | 'rating' | 'newest' | 'price'>('hot');
 
   useEffect(() => {
     fetchResources();
@@ -46,36 +47,73 @@ const FeaturedResources: React.FC = () => {
     { value: 'advanced', label: '高级', color: 'bg-gradient-to-r from-rose-400 to-red-500' },
   ];
 
+  // 排序选项
+  const sortOptions = [
+    { value: 'hot', label: '最热', icon: Flame },
+    { value: 'rating', label: '评分最高', icon: Star },
+    { value: 'newest', label: '最新', icon: Sparkles },
+    { value: 'price', label: '价格', icon: TrendingUp },
+  ];
+
+  // 获取热门资源（按hotRank排序）
+  const hotResources = useMemo(() => {
+    return resources
+      .filter((r: Resource) => r.isHot)
+      .sort((a: Resource, b: Resource) => (a.hotRank || 999) - (b.hotRank || 999))
+      .slice(0, 6);
+  }, [resources]);
+
   // 过滤资源
   const filteredResources = useMemo(() => {
-    return resources.filter((resource: Resource) => {
+    let result = resources.filter((resource: Resource) => {
       const matchesSearch = resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            resource.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            resource.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-      
+
       const matchesSkill = selectedSkill === 'all' || resource.skill === selectedSkill;
       const matchesType = selectedType === 'all' || resource.type === selectedType;
       const matchesLevel = selectedLevel === 'all' || resource.level === selectedLevel;
 
       return matchesSearch && matchesSkill && matchesType && matchesLevel;
     });
-  }, [searchTerm, selectedSkill, selectedType, selectedLevel]);
+
+    // 排序
+    switch (sortBy) {
+      case 'hot':
+        result = result.sort((a: Resource, b: Resource) => {
+          if (a.isHot && b.isHot) return (a.hotRank || 999) - (b.hotRank || 999);
+          if (a.isHot) return -1;
+          if (b.isHot) return 1;
+          return (b.students || 0) - (a.students || 0);
+        });
+        break;
+      case 'rating':
+        result = result.sort((a: Resource, b: Resource) => b.rating - a.rating);
+        break;
+      case 'price':
+        result = result.sort((a: Resource, b: Resource) => a.price - b.price);
+        break;
+      default:
+        break;
+    }
+
+    return result;
+  }, [resources, searchTerm, selectedSkill, selectedType, selectedLevel, sortBy]);
 
   // 统计数据
   const stats = useMemo(() => {
-    const stats = {
+    return {
       total: filteredResources.length,
-      courses: filteredResources.filter(r => r.type === 'course').length,
-      books: filteredResources.filter(r => r.type === 'book').length,
-      materials: filteredResources.filter(r => r.type === 'material').length,
-      tools: filteredResources.filter(r => r.type === 'tool').length,
+      courses: filteredResources.filter((r: Resource) => r.type === 'course').length,
+      books: filteredResources.filter((r: Resource) => r.type === 'book').length,
+      materials: filteredResources.filter((r: Resource) => r.type === 'material').length,
+      tools: filteredResources.filter((r: Resource) => r.type === 'tool').length,
     };
-    return stats;
   }, [filteredResources]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/30">
-      {/* Hero Section - 新设计 */}
+      {/* Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white">
         {/* 装饰背景 */}
         <div className="absolute inset-0 overflow-hidden">
@@ -102,7 +140,7 @@ const FeaturedResources: React.FC = () => {
         </div>
       </div>
 
-      {/* 搜索和筛选 - 新设计 */}
+      {/* 搜索和筛选 */}
       <div className="max-w-7xl mx-auto px-4 py-10">
         {/* 搜索框 - 悬浮卡片 */}
         <div className="relative -mt-16 mb-8 z-10">
@@ -122,7 +160,7 @@ const FeaturedResources: React.FC = () => {
 
         {/* 筛选面板 */}
         <div className="bg-white/70 backdrop-blur-sm rounded-3xl shadow-lg shadow-gray-200/50 border border-white/60 p-8 mb-10">
-          {/* 技能筛选 - 横向滚动卡片 */}
+          {/* 技能筛选 */}
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <div className="w-1 h-5 bg-gradient-to-b from-indigo-500 to-purple-500 rounded-full" />
@@ -244,6 +282,143 @@ const FeaturedResources: React.FC = () => {
           </div>
         </div>
 
+        {/* 热门推荐区域 */}
+        {!searchTerm && selectedSkill === 'all' && selectedType === 'all' && selectedLevel === 'all' && hotResources.length > 0 && (
+          <div className="mb-12">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/25">
+                  <Flame className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">热门推荐</h2>
+                  <p className="text-sm text-gray-500">社区最受欢迎的学习资源</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-500">排序:</span>
+                <div className="flex gap-2">
+                  {sortOptions.map((option) => {
+                    const Icon = option.icon;
+                    const isActive = sortBy === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        onClick={() => setSortBy(option.value as typeof sortBy)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                          isActive
+                            ? 'bg-indigo-100 text-indigo-700'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* 前三名特辑 */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              {hotResources.slice(0, 3).map((resource, index) => (
+                <div
+                  key={resource.id}
+                  className={`relative group cursor-pointer transform transition-all duration-300 hover:-translate-y-2 ${
+                    index === 0 ? 'md:-mt-4' : ''
+                  }`}
+                >
+                  {/* 排名徽章 */}
+                  <div className={`absolute -top-3 -left-3 z-20 w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-lg ${
+                    index === 0
+                      ? 'bg-gradient-to-br from-yellow-400 to-orange-500 text-white shadow-yellow-500/30'
+                      : index === 1
+                      ? 'bg-gradient-to-br from-gray-300 to-gray-400 text-white shadow-gray-400/30'
+                      : 'bg-gradient-to-br from-amber-600 to-amber-700 text-white shadow-amber-600/30'
+                  }`}>
+                    {index === 0 ? <Crown className="w-5 h-5" /> : index + 1}
+                  </div>
+
+                  {/* 热门卡片 */}
+                  <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden border-2 border-transparent hover:border-indigo-200">
+                    <div className="relative aspect-[16/10] overflow-hidden">
+                      <img
+                        src={resource.thumbnail}
+                        alt={resource.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      <div className="absolute bottom-3 left-3 right-3">
+                        <div className="flex items-center gap-2 text-white text-sm">
+                          <span className="flex items-center gap-1 bg-black/30 backdrop-blur-sm px-2 py-1 rounded-lg">
+                            <Flame className="w-3.5 h-3.5 text-orange-400" />
+                            {(resource.students || 0) >= 10000 ? `${((resource.students || 0) / 10000).toFixed(1)}万` : resource.students}人在学
+                          </span>
+                          <span className="flex items-center gap-1 bg-black/30 backdrop-blur-sm px-2 py-1 rounded-lg">
+                            <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
+                            {resource.rating}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <h3 className="font-bold text-gray-900 line-clamp-1 mb-2 group-hover:text-indigo-600 transition-colors">
+                        {resource.title}
+                      </h3>
+                      <div className="flex items-center justify-between">
+                        <span className="text-lg font-bold text-rose-500">¥{resource.price}</span>
+                        <button className="text-sm text-indigo-600 font-medium hover:underline">
+                          查看详情 →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 所有资源标题 */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+              <Sparkles className="w-5 h-5 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900">
+              {searchTerm || selectedSkill !== 'all' || selectedType !== 'all' || selectedLevel !== 'all'
+                ? '搜索结果'
+                : '全部资源'}
+            </h2>
+          </div>
+
+          {/* 排序选项 */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500 hidden sm:inline">排序:</span>
+            <div className="flex gap-2">
+              {sortOptions.map((option) => {
+                const Icon = option.icon;
+                const isActive = sortBy === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    onClick={() => setSortBy(option.value as typeof sortBy)}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                      isActive
+                        ? 'bg-indigo-100 text-indigo-700 shadow-sm'
+                        : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         {/* 资源列表 */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredResources.map((resource: Resource) => (
@@ -251,7 +426,7 @@ const FeaturedResources: React.FC = () => {
           ))}
         </div>
 
-        {/* 空状态 - 新设计 */}
+        {/* 空状态 */}
         {filteredResources.length === 0 && (
           <div className="text-center py-20">
             <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
@@ -274,7 +449,7 @@ const FeaturedResources: React.FC = () => {
         )}
       </div>
 
-      {/* 购物车 - 固定在右上角 */}
+      {/* 购物车 */}
       <Cart />
     </div>
   );

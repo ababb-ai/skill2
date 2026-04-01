@@ -21,6 +21,13 @@ const TrendingTags: React.FC = () => {
     { id: '6', name: '美食摄影', count: 756, trend: 'up', color: 'from-red-500 to-pink-500' },
     { id: '7', name: '商务演讲', count: 543, trend: 'new', color: 'from-indigo-500 to-blue-500' },
     { id: '8', name: '插画创作', count: 1123, trend: 'hot', color: 'from-fuchsia-500 to-purple-500' },
+    { id: '9', name: '机器学习', count: 1876, trend: 'hot', color: 'from-green-500 to-emerald-500' },
+    { id: '10', name: '摄影后期', count: 923, trend: 'up', color: 'from-cyan-500 to-blue-500' },
+    { id: '11', name: '日语学习', count: 1456, trend: 'up', color: 'from-red-500 to-orange-500' },
+    { id: '12', name: '健身打卡', count: 2134, trend: 'hot', color: 'from-lime-500 to-green-500' },
+    { id: '13', name: '烘焙教程', count: 678, trend: 'new', color: 'from-yellow-500 to-amber-500' },
+    { id: '14', name: '视频剪辑', count: 1567, trend: 'up', color: 'from-purple-500 to-indigo-500' },
+    { id: '15', name: '写作技巧', count: 834, trend: 'new', color: 'from-teal-500 to-cyan-500' },
   ];
 
   const getTrendIcon = (trend: string) => {

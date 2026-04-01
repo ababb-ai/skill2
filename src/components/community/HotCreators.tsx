@@ -57,6 +57,47 @@ const HotCreators: React.FC = () => {
       works: 22,
       followers: 645,
     },
+    {
+      id: '6',
+      name: '数据分析师阿伟',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=DataWei',
+      skill: '数据分析',
+      works: 38,
+      followers: 1890,
+      isTop: true,
+    },
+    {
+      id: '7',
+      name: '健身教练小李',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=FitLi',
+      skill: '运动健身',
+      works: 45,
+      followers: 2340,
+    },
+    {
+      id: '8',
+      name: '摄影师大刘',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=PhotoLiu',
+      skill: '摄影摄像',
+      works: 52,
+      followers: 1567,
+    },
+    {
+      id: '9',
+      name: '烘焙达人小美',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=BakeMei',
+      skill: '烘焙烹饪',
+      works: 33,
+      followers: 1123,
+    },
+    {
+      id: '10',
+      name: '写作教练老陈',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=WriteChen',
+      skill: '写作创作',
+      works: 41,
+      followers: 876,
+    },
   ];
 
   return (

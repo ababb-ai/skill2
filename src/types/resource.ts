@@ -14,6 +14,9 @@ export interface Resource {
   thumbnail: string;
   tags: string[];
   featured: boolean;
+  isHot?: boolean;
+  hotRank?: number;
+  students?: number;
 }
 
 export interface CartItem extends Resource {

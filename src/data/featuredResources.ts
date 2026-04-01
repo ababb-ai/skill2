@@ -1,7 +1,7 @@
 import { Resource } from '@/types/resource';
 
 export const featuredResources: Resource[] = [
-  // 编程技能资源
+  // 编程技能资源 - 热门
   {
     id: 'prog-001',
     title: 'React 18 完整开发指南',
@@ -18,6 +18,9 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['React', 'JavaScript', 'Frontend'],
     featured: true,
+    isHot: true,
+    hotRank: 1,
+    students: 15420,
   },
   {
     id: 'prog-002',
@@ -33,6 +36,9 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['算法', '数据结构', '面试'],
     featured: true,
+    isHot: true,
+    hotRank: 5,
+    students: 8930,
   },
   {
     id: 'prog-003',
@@ -49,9 +55,10 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['VS Code', '插件', '效率'],
     featured: true,
+    students: 15230,
   },
 
-  // 设计技能资源
+  // 设计技能资源 - 热门
   {
     id: 'design-001',
     title: 'Figma UI/UX 设计实战',
@@ -68,6 +75,9 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['Figma', 'UI设计', 'UX设计'],
     featured: true,
+    isHot: true,
+    hotRank: 2,
+    students: 12890,
   },
   {
     id: 'design-002',
@@ -83,9 +93,10 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['色彩', '理论', '应用'],
     featured: true,
+    students: 5670,
   },
 
-  // 音乐技能资源
+  // 音乐技能资源 - 热门
   {
     id: 'music-001',
     title: '吉他弹唱入门到精通',
@@ -101,6 +112,9 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['吉他', '弹唱', '基础'],
     featured: true,
+    isHot: true,
+    hotRank: 3,
+    students: 18650,
   },
   {
     id: 'music-002',
@@ -117,6 +131,7 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['音乐制作', 'DAW', '音源'],
     featured: true,
+    students: 4230,
   },
 
   // 语言学习资源
@@ -135,6 +150,7 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['英语', '商务', '职场'],
     featured: true,
+    students: 11230,
   },
   {
     id: 'lang-002',
@@ -150,9 +166,10 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['词汇', '多语言', '记忆'],
     featured: true,
+    students: 9870,
   },
 
-  // 商业技能资源
+  // 商业技能资源 - 热门
   {
     id: 'business-001',
     title: '创业管理实战指南',
@@ -167,6 +184,9 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['创业', '管理', '商业'],
     featured: true,
+    isHot: true,
+    hotRank: 4,
+    students: 7650,
   },
   {
     id: 'business-002',
@@ -183,9 +203,10 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['财务', '分析', '工具'],
     featured: true,
+    students: 3240,
   },
 
-  // 烹饪技能资源
+  // 烹饪技能资源 - 热门
   {
     id: 'cooking-001',
     title: '中式烹饪大师班',
@@ -201,6 +222,9 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['中餐', '烹饪', '菜系'],
     featured: true,
+    isHot: true,
+    hotRank: 6,
+    students: 14320,
   },
   {
     id: 'cooking-002',
@@ -217,6 +241,7 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['烘焙', '工具', '食材'],
     featured: true,
+    students: 8920,
   },
   {
     id: 'cooking-003',
@@ -232,5 +257,6 @@ export const featuredResources: Resource[] = [
     thumbnail: '/api/placeholder/300/200',
     tags: ['食谱', '美食', '视频'],
     featured: true,
+    students: 12150,
   },
 ];
