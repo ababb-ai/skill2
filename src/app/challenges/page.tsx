@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Trophy, Clock, Users, Target, Calendar, Star } from "lucide-react";
+import { Trophy, Clock, Users, Target, Calendar, Star, X, Plus } from "lucide-react";
+import { request } from "@/lib/request";
 
 // 模拟挑战数据
 const challenges = [
@@ -17,7 +18,7 @@ const challenges = [
     startDate: "2024-01-20",
     endDate: "2024-02-19",
     reward: "算法大师徽章 + 100积分",
-    image: "/api/placeholder/400/200",
+    image: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=JavaScript%20algorithm%20challenge%20with%20code%20snippets%20and%20problem%20solving%20concepts%2C%20programming%20challenge%20banner&image_size=landscape_4_3",
     progress: 65,
     status: "ongoing"
   },
@@ -32,7 +33,7 @@ const challenges = [
     startDate: "2024-01-15",
     endDate: "2024-02-14",
     reward: "艺术新星徽章 + 50积分",
-    image: "/api/placeholder/400/200",
+    image: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Watercolor%20painting%20practice%20with%20art%20supplies%20and%20colorful%20paintings%2C%20art%20challenge%20banner&image_size=landscape_4_3",
     progress: 40,
     status: "ongoing"
   },
@@ -47,7 +48,7 @@ const challenges = [
     startDate: "2024-01-25",
     endDate: "2024-02-14",
     reward: "音乐新手徽章 + 30积分",
-    image: "/api/placeholder/400/200",
+    image: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=Piano%20beginner%20practice%20with%20musical%20notes%20and%20piano%20keys%2C%20music%20challenge%20banner&image_size=landscape_4_3",
     progress: 20,
     status: "upcoming"
   },
@@ -62,7 +63,7 @@ const challenges = [
     startDate: "2024-02-01",
     endDate: "2024-02-07",
     reward: "全栈开发者徽章 + 200积分",
-    image: "/api/placeholder/400/200",
+    image: "https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=React%20project%20development%20with%20code%20editor%20and%20React%20components%2C%20coding%20marathon%20banner&image_size=landscape_4_3",
     progress: 0,
     status: "upcoming"
   }
@@ -74,6 +75,18 @@ const difficulties = ["全部", "初级", "中等", "高级"];
 export default function Challenges() {
   const [selectedCategory, setSelectedCategory] = useState("全部");
   const [selectedDifficulty, setSelectedDifficulty] = useState("全部");
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newChallenge, setNewChallenge] = useState({
+    title: "",
+    description: "",
+    category: "编程",
+    difficulty: "初级",
+    duration: "7天",
+    reward: "",
+    startDate: new Date().toISOString().split('T')[0],
+    image: ""
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredChallenges = challenges.filter(challenge => {
     const matchesCategory = selectedCategory === "全部" || challenge.category === selectedCategory;
@@ -105,6 +118,70 @@ export default function Challenges() {
       case "upcoming": return "text-green-600 bg-green-100";
       case "completed": return "text-gray-600 bg-gray-100";
       default: return "text-gray-600 bg-gray-100";
+    }
+  };
+
+  const handleCreateChallenge = async () => {
+    if (!newChallenge.title || !newChallenge.description || !newChallenge.reward) {
+      alert("请填写必要的挑战信息");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      // 生成挑战图片
+      const imagePrompt = `${newChallenge.title} ${newChallenge.description} challenge banner`;
+      const imageUrl = `https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=${encodeURIComponent(imagePrompt)}&image_size=landscape_4_3`;
+
+      // 计算结束日期
+      const startDate = new Date(newChallenge.startDate);
+      const durationDays = parseInt(newChallenge.duration);
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + durationDays);
+
+      // 准备挑战数据
+      const challengeData = {
+        title: newChallenge.title,
+        description: newChallenge.description,
+        category: newChallenge.category,
+        difficulty: newChallenge.difficulty,
+        duration: newChallenge.duration,
+        reward: newChallenge.reward,
+        startDate: newChallenge.startDate,
+        endDate: endDate.toISOString().split('T')[0],
+        image: imageUrl,
+        participants: 0,
+        progress: 0,
+        status: "upcoming"
+      };
+
+      // 调用后端API创建挑战
+      const response = await request('/challenges/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(challengeData)
+      });
+
+      // 刷新页面或更新挑战列表
+      alert("挑战创建成功！");
+      setShowCreateModal(false);
+      setNewChallenge({
+        title: "",
+        description: "",
+        category: "编程",
+        difficulty: "初级",
+        duration: "7天",
+        reward: "",
+        startDate: new Date().toISOString().split('T')[0],
+        image: ""
+      });
+    } catch (error) {
+      console.error('创建挑战失败:', error);
+      alert("创建挑战失败，请稍后重试");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -266,10 +343,139 @@ export default function Challenges() {
       <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-xl p-8 text-center">
         <h2 className="text-2xl font-bold mb-4">创建你自己的挑战</h2>
         <p className="mb-6">发起一个技能挑战，邀请社区成员一起学习和成长</p>
-        <button className="px-8 py-3 bg-white text-orange-600 font-semibold rounded-lg hover:bg-gray-50 transition-colors">
+        <button 
+          onClick={() => setShowCreateModal(true)}
+          className="px-8 py-3 bg-white text-orange-600 font-semibold rounded-lg hover:bg-gray-50 transition-colors"
+        >
           创建挑战
         </button>
       </div>
+
+      {/* Create Challenge Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-6 border-b">
+              <h3 className="text-xl font-bold text-gray-900">创建新挑战</h3>
+              <button 
+                onClick={() => setShowCreateModal(false)}
+                className="text-gray-500 hover:text-gray-700 transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-6 space-y-6">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">挑战标题</label>
+                  <input
+                    type="text"
+                    value={newChallenge.title}
+                    onChange={(e) => setNewChallenge({...newChallenge, title: e.target.value})}
+                    placeholder="例如：30天JavaScript算法挑战"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">挑战类别</label>
+                  <select
+                    value={newChallenge.category}
+                    onChange={(e) => setNewChallenge({...newChallenge, category: e.target.value})}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  >
+                    {categories.filter(cat => cat !== "全部").map(category => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">难度等级</label>
+                  <select
+                    value={newChallenge.difficulty}
+                    onChange={(e) => setNewChallenge({...newChallenge, difficulty: e.target.value})}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  >
+                    {difficulties.filter(diff => diff !== "全部").map(difficulty => (
+                      <option key={difficulty} value={difficulty}>{difficulty}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">挑战时长</label>
+                  <select
+                    value={newChallenge.duration}
+                    onChange={(e) => setNewChallenge({...newChallenge, duration: e.target.value})}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  >
+                    <option value="7天">7天</option>
+                    <option value="14天">14天</option>
+                    <option value="21天">21天</option>
+                    <option value="30天">30天</option>
+                    <option value="60天">60天</option>
+                    <option value="90天">90天</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">挑战描述</label>
+                <textarea
+                  value={newChallenge.description}
+                  onChange={(e) => setNewChallenge({...newChallenge, description: e.target.value})}
+                  placeholder="详细描述你的挑战内容和目标..."
+                  rows={4}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">挑战奖励</label>
+                  <input
+                    type="text"
+                    value={newChallenge.reward}
+                    onChange={(e) => setNewChallenge({...newChallenge, reward: e.target.value})}
+                    placeholder="例如：算法大师徽章 + 100积分"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">开始日期</label>
+                  <input
+                    type="date"
+                    value={newChallenge.startDate}
+                    onChange={(e) => setNewChallenge({...newChallenge, startDate: e.target.value})}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-6 border-t flex justify-end space-x-3">
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                取消
+              </button>
+              <button
+                onClick={handleCreateChallenge}
+                disabled={isSubmitting}
+                className="px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? "创建中..." : "创建挑战"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
