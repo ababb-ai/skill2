@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { LineChart, Line, BarChart, Bar, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { TrendingUp, Clock, Award, Target, Download } from "lucide-react";
+import { TrendingUp, Clock, Award, Target, Download, BarChart3 } from "lucide-react";
 
 // 模拟数据
 const learningData = [
@@ -60,6 +60,45 @@ export default function Analytics() {
 
   return (
     <div className="space-y-8">
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80')] bg-cover bg-center bg-no-repeat" />
+          <div className="absolute inset-0 bg-gradient-to-br from-cyan-900/90 via-blue-900/80 to-indigo-900/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-cyan-600/30 to-transparent" />
+        </div>
+        
+        {/* Background Decorative Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-cyan-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" />
+          <div className="absolute top-40 right-10 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float-delayed" />
+          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float-slow" />
+        </div>
+        
+        <div className="relative container mx-auto px-4 py-20 lg:py-32">
+          <div className="text-center space-y-8">
+            <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
+              <BarChart3 className="h-4 w-4 text-cyan-300" />
+              <span className="text-sm font-medium text-white">数据洞察中心</span>
+            </div>
+            
+            <div className="space-y-4">
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
+                数据分析
+                <br />
+                <span className="bg-gradient-to-r from-cyan-300 to-blue-300 bg-clip-text text-transparent">
+                  智慧决策
+                </span>
+              </h1>
+              <p className="text-xl md:text-2xl text-cyan-100 max-w-4xl mx-auto leading-relaxed">
+                深入了解你的学习轨迹，数据驱动成长，让每一次进步都看得见
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Header */}
       <div className="bg-white rounded-xl shadow-lg p-8">
         <div className="flex items-center justify-between mb-6">
@@ -80,7 +119,7 @@ export default function Analytics() {
               onClick={() => setSelectedPeriod(period)}
               className={`px-4 py-2 rounded-lg transition-colors ${
                 selectedPeriod === period
-                  ? "bg-orange-500 text-white"
+                  ? "bg-cyan-500 text-white"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >

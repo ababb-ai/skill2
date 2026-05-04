@@ -187,37 +187,67 @@ export default function Challenges() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="bg-white rounded-xl shadow-lg p-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">技能挑战</h1>
-        <p className="text-gray-600 mb-6">
-          参与挑战，与社区成员一起成长，赢取奖励和荣誉
-        </p>
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80')] bg-cover bg-center bg-no-repeat" />
+          <div className="absolute inset-0 bg-gradient-to-br from-orange-900/90 via-amber-900/80 to-yellow-900/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-orange-600/30 to-transparent" />
+        </div>
+        
+        {/* Background Decorative Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" />
+          <div className="absolute top-40 right-10 w-72 h-72 bg-amber-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float-delayed" />
+          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-yellow-200 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float-slow" />
+        </div>
+        
+        <div className="relative container mx-auto px-4 py-20 lg:py-32">
+          <div className="text-center space-y-8">
+            <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
+              <Trophy className="h-4 w-4 text-yellow-300" />
+              <span className="text-sm font-medium text-white">技能挑战中心</span>
+            </div>
+            
+            <div className="space-y-4">
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
+                技能挑战
+                <br />
+                <span className="bg-gradient-to-r from-orange-300 to-yellow-300 bg-clip-text text-transparent">
+                  突破自我
+                </span>
+              </h1>
+              <p className="text-xl md:text-2xl text-orange-100 max-w-4xl mx-auto leading-relaxed">
+                参与挑战，与社区成员一起成长，赢取奖励和荣誉，见证自己的进步
+              </p>
+            </div>
 
-        {/* Stats */}
-        <div className="grid md:grid-cols-4 gap-4 mb-6">
-          <div className="text-center p-4 bg-orange-50 rounded-lg">
-            <Trophy className="h-8 w-8 text-orange-500 mx-auto mb-2" />
-            <div className="text-2xl font-bold text-orange-600">12</div>
-            <div className="text-sm text-gray-600">进行中挑战</div>
-          </div>
-          <div className="text-center p-4 bg-blue-50 rounded-lg">
-            <Users className="h-8 w-8 text-blue-500 mx-auto mb-2" />
-            <div className="text-2xl font-bold text-blue-600">2,891</div>
-            <div className="text-sm text-gray-600">总参与人数</div>
-          </div>
-          <div className="text-center p-4 bg-green-50 rounded-lg">
-            <Star className="h-8 w-8 text-green-500 mx-auto mb-2" />
-            <div className="text-2xl font-bold text-green-600">156</div>
-            <div className="text-sm text-gray-600">完成挑战</div>
-          </div>
-          <div className="text-center p-4 bg-purple-50 rounded-lg">
-            <Target className="h-8 w-8 text-purple-500 mx-auto mb-2" />
-            <div className="text-2xl font-bold text-purple-600">89%</div>
-            <div className="text-sm text-gray-600">平均完成率</div>
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">12</div>
+                <div className="text-sm text-orange-200">进行中挑战</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">2,891</div>
+                <div className="text-sm text-orange-200">总参与人数</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">156</div>
+                <div className="text-sm text-orange-200">完成挑战</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">89%</div>
+                <div className="text-sm text-orange-200">平均完成率</div>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
+      {/* Header */}
+      <div className="bg-white rounded-xl shadow-lg p-8">
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4">
           <div className="flex gap-2 flex-wrap">

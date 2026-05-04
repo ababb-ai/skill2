@@ -5,7 +5,7 @@ import ResourceCard from '@/components/resources/ResourceCard';
 import Cart from '@/components/cart/Cart';
 import { Resource } from '@/types/resource';
 import { useResourceStore } from '@/store/useResourceStore';
-import { Filter, Search, Book, Code, Palette, Music, Languages, Briefcase, ChefHat, Sparkles, TrendingUp, Zap, Flame, ChevronRight, Crown, Star } from 'lucide-react';
+import { Filter, Search, Book, BookOpen, Code, Palette, Music, Languages, Briefcase, ChefHat, Sparkles, TrendingUp, Zap, Flame, ChevronRight, Crown, Star } from 'lucide-react';
 
 const FeaturedResources: React.FC = () => {
   const { resources, fetchResources } = useResourceStore();
@@ -114,31 +114,63 @@ const FeaturedResources: React.FC = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/30">
       {/* Hero Section */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white">
-        {/* 装饰背景 */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-pink-500/20 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-3xl" />
-          {/* 网格图案 */}
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.03%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50" />
+      <section className="relative overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80')] bg-cover bg-center bg-no-repeat" />
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-900/90 via-purple-900/80 to-blue-900/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/30 to-transparent" />
         </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 py-20">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 mb-6">
-              <Sparkles className="w-4 h-4 text-yellow-300" />
-              <span className="text-sm font-medium">精选优质学习资源</span>
+        
+        {/* Background Decorative Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-indigo-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" />
+          <div className="absolute top-40 right-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float-delayed" />
+          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float-slow" />
+        </div>
+        
+        <div className="relative container mx-auto px-4 py-20 lg:py-32">
+          <div className="text-center space-y-8">
+            <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
+              <BookOpen className="h-4 w-4 text-yellow-300" />
+              <span className="text-sm font-medium text-white">精选优质学习资源</span>
             </div>
-            <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-white via-blue-100 to-pink-100 bg-clip-text text-transparent">
-              探索学习资源宝库
-            </h1>
-            <p className="text-xl text-indigo-100 max-w-2xl mx-auto leading-relaxed">
-              汇聚行业优质内容，涵盖编程、设计、音乐、语言等八大领域，助你开启技能进阶之旅
-            </p>
+            
+            <div className="space-y-4">
+              <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
+                学习资源
+                <br />
+                <span className="bg-gradient-to-r from-indigo-300 to-purple-300 bg-clip-text text-transparent">
+                  探索宝库
+                </span>
+              </h1>
+              <p className="text-xl md:text-2xl text-indigo-100 max-w-4xl mx-auto leading-relaxed">
+                汇聚行业优质内容，涵盖编程、设计、音乐、语言等八大领域，助你开启技能进阶之旅
+              </p>
+            </div>
+
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">1,200+</div>
+                <div className="text-sm text-indigo-200">优质资源</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">8</div>
+                <div className="text-sm text-indigo-200">技能领域</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">50万+</div>
+                <div className="text-sm text-indigo-200">学习次数</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="text-2xl font-bold text-white">98%</div>
+                <div className="text-sm text-indigo-200">好评率</div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 搜索和筛选 */}
       <div className="max-w-7xl mx-auto px-4 py-10">

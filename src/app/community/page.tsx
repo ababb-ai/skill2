@@ -87,74 +87,71 @@ const CommunityPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50/20 to-blue-50/20">
-      {/* Hero Section - 新设计 */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white">
-        {/* 装饰背景 */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-pink-500/20 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-500/10 rounded-full blur-3xl" />
-          {/* 网格图案 */}
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2260%22%20height%3D%2260%22%20viewBox%3D%220%200%2060%2060%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cg%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%3Cg%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.03%22%3E%3Cpath%20d%3D%22M36%2034v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6%2034v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6%204V0H4v4H0v2h4v4h2V6h4V4H6z%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50" />
+      {/* Hero Section */}
+      <section className="relative overflow-hidden">
+        {/* Background Image with Overlay */}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2340&q=80')] bg-cover bg-center bg-no-repeat" />
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-900/90 via-violet-900/80 to-indigo-900/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-purple-600/30 to-transparent" />
         </div>
-
-        <div className="relative max-w-7xl mx-auto px-4 py-20">
+        
+        {/* Background Decorative Elements */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-20 left-10 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float" />
+          <div className="absolute top-40 right-10 w-72 h-72 bg-pink-200 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-float-delayed" />
+          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float-slow" />
+        </div>
+        
+        <div className="relative container mx-auto px-4 py-20 lg:py-32">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2 mb-6">
-                <Sparkles className="w-4 h-4 text-yellow-300" />
-                <span className="text-sm font-medium">发现·分享·成长</span>
+            <div className="text-center lg:text-left space-y-6">
+              <div className="inline-flex items-center space-x-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-2">
+                <Users className="h-4 w-4 text-yellow-300" />
+                <span className="text-sm font-medium text-white">发现·分享·成长</span>
               </div>
-              <h1 className="text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-blue-100 to-pink-100 bg-clip-text text-transparent">
-                技能社区
-              </h1>
-              <p className="text-xl text-indigo-100 max-w-2xl leading-relaxed">
-                与万千创作者一起，分享学习成果，展示个人作品，在交流中共同成长
-              </p>
+              
+              <div className="space-y-4">
+                <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight">
+                  技能社区
+                  <br />
+                  <span className="bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">
+                    创作者家园
+                  </span>
+                </h1>
+                <p className="text-xl md:text-2xl text-purple-100 max-w-4xl leading-relaxed">
+                  与万千创作者一起，分享学习成果，展示个人作品，在交流中共同成长
+                </p>
+              </div>
+
+              <button className="inline-flex items-center px-6 py-3 bg-white text-purple-600 font-semibold rounded-xl hover:bg-gray-50 transition-colors">
+                <Plus className="h-5 w-5 mr-2" />
+                发布作品
+              </button>
             </div>
 
-            {/* 统计卡片 */}
+            {/* Stats */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/30 flex items-center justify-center">
-                    <Book className="w-5 h-5 text-blue-200" />
-                  </div>
-                  <span className="text-3xl font-bold">{stats.totalWorks}</span>
-                </div>
-                <span className="text-sm text-indigo-200">作品总数</span>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/20">
+                <div className="text-3xl font-bold text-white">{stats.totalWorks}</div>
+                <div className="text-sm text-purple-200">作品总数</div>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-green-500/30 flex items-center justify-center">
-                    <Eye className="w-5 h-5 text-green-200" />
-                  </div>
-                  <span className="text-3xl font-bold">{(stats.totalViews / 1000).toFixed(1)}k</span>
-                </div>
-                <span className="text-sm text-indigo-200">总浏览量</span>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/20">
+                <div className="text-3xl font-bold text-white">{(stats.totalViews / 1000).toFixed(1)}k</div>
+                <div className="text-sm text-purple-200">总浏览量</div>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-red-500/30 flex items-center justify-center">
-                    <Heart className="w-5 h-5 text-red-200" />
-                  </div>
-                  <span className="text-3xl font-bold">{(stats.totalLikes / 1000).toFixed(1)}k</span>
-                </div>
-                <span className="text-sm text-indigo-200">获赞总数</span>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/20">
+                <div className="text-3xl font-bold text-white">{(stats.totalLikes / 1000).toFixed(1)}k</div>
+                <div className="text-sm text-purple-200">获赞总数</div>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
-                <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 rounded-xl bg-purple-500/30 flex items-center justify-center">
-                    <Users className="w-5 h-5 text-purple-200" />
-                  </div>
-                  <span className="text-3xl font-bold">{stats.activeUsers}</span>
-                </div>
-                <span className="text-sm text-indigo-200">活跃用户</span>
+              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 border border-white/20">
+                <div className="text-3xl font-bold text-white">{stats.activeUsers}</div>
+                <div className="text-sm text-purple-200">活跃用户</div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div className="max-w-7xl mx-auto px-4 py-10">
         {/* 搜索和筛选 */}
