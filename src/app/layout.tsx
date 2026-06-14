@@ -32,12 +32,12 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className="scroll-smooth">
       <body
-        className={`${inter.variable} ${notoSansSC.variable} font-sans antialiased bg-gray-50 min-h-screen text-gray-900`}
+        className={`${inter.variable} ${notoSansSC.variable} font-sans antialiased bg-[#fefcf8] min-h-screen text-gray-900`}
       >
         <AuthProviderWrapper>
           <div className="min-h-screen flex flex-col">
             <Navigation />
-            <main className="flex-grow container mx-auto px-4 py-8">
+            <main className="flex-grow">
               {children}
             </main>
             <Footer />
