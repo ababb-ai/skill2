@@ -82,27 +82,27 @@ export default function Learning() {
   const initializeUserData = async () => {
     try {
       // 尝试从后端获取用户档案
-      let profileData = null;
+      let profileData: UserLearningProfile | null = null;
       try {
         const profileRes: any = await request('/userlearningprofiles/list/page?current=1&size=1');
         if (profileRes.records && profileRes.records.length > 0) {
           const backendProfile = profileRes.records[0];
           profileData = {
-            id: backendProfile.id,
+            id: backendProfile.id || "user_001",
             userId: backendProfile.userid || "user_001",
-            currentLevel: backendProfile.currentlevel || "intermediate",
+            currentLevel: (backendProfile.currentlevel || "intermediate") as UserLearningProfile['currentLevel'],
             learningGoals: [{
               id: "goal_001",
               skillCategory: currentSkillCategory,
               targetSkill: backendProfile.targetskills || "React开发",
-              targetLevel: "advanced",
-              priority: "high",
+              targetLevel: "advanced" as const,
+              priority: "high" as const,
               estimatedDuration: 120,
               description: `掌握${backendProfile.targetskills || "React开发"}相关技能`
             }],
-            preferredLearningStyle: backendProfile.preferredlearningstyle ? backendProfile.preferredlearningstyle.split(',') : ["visual", "interactive", "reading"],
+            preferredLearningStyle: (backendProfile.preferredlearningstyle ? backendProfile.preferredlearningstyle.split(',') : ["visual", "interactive", "reading"]) as UserLearningProfile['preferredLearningStyle'],
             availableTimePerDay: backendProfile.availabletimeperday || 90,
-            preferredDifficulty: backendProfile.preferreddifficulty || "medium",
+            preferredDifficulty: (backendProfile.preferreddifficulty || "medium") as UserLearningProfile['preferredDifficulty'],
             strengths: ["逻辑思维", "问题解决", "持续学习"],
             weaknesses: ["时间管理", "深度理解"],
             interests: [backendProfile.interests || "前端开发"],
